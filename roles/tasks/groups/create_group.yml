@@ -1,0 +1,78 @@
+---
+- name: Get existing GLPI groups
+  ansible.builtin.uri:
+    url: "{{ glpi_url }}/Group?range=0-999"
+    method: GET
+    headers:
+      App-Token: "{{ glpi_app_token }}"
+      Session-Token: "{{ glpi_session_token }}"
+    return_content: true
+    status_code: 200
+  register: groups_response
+
+- name: Find parent group
+  ansible.builtin.set_fact:
+    parent_matches: >-
+      {{
+        groups_response.json
+        | selectattr('name', 'equalto', group_item.parent)
+        | selectattr('entities_id', 'equalto', glpi_entity_id | int)
+        | list
+      }}
+  when: group_item.parent | length > 0
+
+- name: Verify parent exists
+  ansible.builtin.assert:
+    that:
+      - parent_matches | length > 0
+    fail_msg: "Parent group '{{ group_item.parent }}' does not exist."
+  when: group_item.parent | length > 0
+
+- name: Set parent ID
+  ansible.builtin.set_fact:
+    expected_parent_id: "{{ parent_matches[0].id | int }}"
+  when: group_item.parent | length > 0
+
+- name: Set root parent ID
+  ansible.builtin.set_fact:
+    expected_parent_id: 0
+  when: group_item.parent | length == 0
+
+- name: Find existing group
+  ansible.builtin.set_fact:
+    group_matches: >-
+      {{
+        groups_response.json
+        | selectattr('name', 'equalto', group_item.name)
+        | selectattr('entities_id', 'equalto', glpi_entity_id | int)
+        | list
+      }}
+
+- name: Verify existing group has correct parent
+  ansible.builtin.assert:
+    that:
+      - group_matches[0].groups_id | int == expected_parent_id | int
+    fail_msg: >-
+      Group '{{ group_item.name }}' already exists
+      with a different parent.
+  when: group_matches | length > 0
+
+- name: Create GLPI group
+  ansible.builtin.uri:
+    url: "{{ glpi_url }}/Group"
+    method: POST
+    headers:
+      App-Token: "{{ glpi_app_token }}"
+      Session-Token: "{{ glpi_session_token }}"
+      Content-Type: application/json
+    body_format: json
+    body:
+      input:
+        name: "{{ group_item.name }}"
+        entities_id: "{{ glpi_entity_id }}"
+        groups_id: "{{ expected_parent_id }}"
+    status_code: [200, 201]
+    return_content: true
+  when: group_matches | length == 0
+
+  register: create_result

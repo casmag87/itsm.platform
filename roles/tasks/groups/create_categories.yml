@@ -1,0 +1,84 @@
+---
+- name : Get existing GLPI categories
+  ansible.builtin.uri:
+    url: "{{ glpi_url }}/ITILCategory?range=0-999"
+    method: GET
+    headers:
+      App-Token: "{{ glpi_app_token }}"
+      Session-Token: "{{ glpi_session_token }}"
+    return_content: true
+    status_code: 200
+  register: categories_response
+
+- name: Debug category response
+  ansible.builtin.debug:
+    msg:
+      - "Status: {{ categories_response.status }}"
+      - "Content: {{ categories_response.content }}"
+      - "JSON type: {{ categories_response.json | type_debug }}"
+
+- name: Find parent group
+  ansible.builtin.set_fact:
+    parent_matches: >-
+      {{
+        categories_response.json
+        | selectattr('name', 'equalto', category_item.parent)
+        | selectattr('entities_id', 'equalto', glpi_entity_id | int)
+        | list
+      }}
+  when: category_item.parent | length > 0
+
+- name: Verify parent exists
+  ansible.builtin.assert:
+    that:
+      - parent_matches | length > 0
+    fail_msg: "Parent category '{{ category_item.parent }}' does not exist."
+  when: category_item.parent | length > 0
+
+- name: Set parent ID
+  ansible.builtin.set_fact:
+    expected_parent_id: "{{ parent_matches[0].id | int }}"
+  when: category_item.parent | length > 0 
+
+- name: Set root parent ID
+  ansible.builtin.set_fact:
+    expected_parent_id: 0
+  when: category_item.parent | length == 0  
+
+- name: Find existing category
+  ansible.builtin.set_fact:
+    category_matches: >-
+      {{
+        categories_response.json
+        | selectattr('name', 'equalto', category_item.name)
+        | selectattr('entities_id', 'equalto', glpi_entity_id | int)
+        | list
+      }}
+
+- name: Verify existing category has correct parent
+  ansible.builtin.assert:
+    that:
+      - category_matches[0].itilcategories_id | int == expected_parent_id | int
+    fail_msg: >-
+      Category '{{ category_item.name }}' already exists
+      with a different parent.
+  when: category_matches | length > 0 
+
+- name: Create GLPI category
+  ansible.builtin.uri:
+    url: "{{ glpi_url }}/ITILCategory"
+    method: POST
+    headers:
+      App-Token: "{{ glpi_app_token }}"
+      Session-Token: "{{ glpi_session_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      input:
+        name: "{{ category_item.name }}"
+        entities_id: "{{ glpi_entity_id }}"
+        itilcategories_id: "{{ expected_parent_id }}"
+    status_code: [200, 201]
+    return_content: true
+  when: category_matches | length == 0
+  register: create_category_response

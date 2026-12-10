@@ -1,0 +1,7 @@
+---
+- name: Configure categories
+  ansible.builtin.include_tasks: create_categories.yml
+  loop: "{{ glpi_categories }}"
+  loop_control:
+    loop_var: category_item
+    label: "{{ category_item.name }}"

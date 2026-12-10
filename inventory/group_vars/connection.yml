@@ -1,0 +1,6 @@
+---
+glpi_url: "http://localhost:8090/apirest.php"
+glpi_entity_id: 0
+
+glpi_app_token: "{{ lookup('env', 'GLPI_APP_TOKEN') }}"
+glpi_user_token: "{{ lookup('env', 'GLPI_USER_TOKEN') }}"

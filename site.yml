@@ -1,0 +1,26 @@
+---
+- name: Configure GLPI groups
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - vars/glpi_groups.yml
+    - vars/glpi_categories.yml
+    - inventory/group_vars/connection.yml
+
+  tasks:
+    - name: Validate credentials
+      ansible.builtin.import_tasks: roles/tasks/validate.yml
+
+    - name: Initialize GLPI session (groups)
+      ansible.builtin.include_tasks: roles/tasks/session.yml
+      vars:
+        session_tasks: roles/tasks/groups/configure_groups.yml
+        session_tasks_tags: configure_groups
+
+    - name: Initialize GLPI session (categories)
+      ansible.builtin.include_tasks: roles/tasks/session.yml
+      vars:
+        session_tasks: roles/tasks/groups/configure_categories.yml
+        session_tasks_tags: configure_categories

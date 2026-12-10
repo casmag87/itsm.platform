@@ -1,0 +1,38 @@
+---
+- name: Initialize GLPI session
+  block:
+
+    - name: Create session
+      ansible.builtin.uri:
+        url: "{{ glpi_url }}/initSession"
+        method: GET
+        headers:
+          App-Token: "{{ glpi_app_token }}"
+          Authorization: "user_token {{ glpi_user_token }}"
+        return_content: true
+        status_code: 200
+      register: session_response
+      no_log: true
+
+    - name: Store session token
+      ansible.builtin.set_fact:
+        glpi_session_token: "{{ session_response.json.session_token }}"
+      no_log: true
+
+    - name: Execute tasks using GLPI session
+      ansible.builtin.include_tasks: "{{ session_tasks }}"
+
+  always:
+
+    - name: Kill GLPI session
+      ansible.builtin.uri:
+        url: "{{ glpi_url }}/killSession"
+        method: GET
+        headers:
+          App-Token: "{{ glpi_app_token }}"
+          Session-Token: "{{ glpi_session_token }}"
+        status_code: 200
+      when: glpi_session_token is defined
+      no_log: true
+
+          

@@ -1,0 +1,52 @@
+---
+glpi_groups:
+  - name: "Service Desk"
+    parent: ""
+
+  - name: "1st Line Support"
+    parent: "Service Desk"
+
+  - name: "2nd Line Support"
+    parent: "Service Desk"
+
+  - name: "Incident Management"
+    parent: "Service Desk"
+
+  - name: "Infrastructure Operations"
+    parent: ""
+
+  - name: "Linux"
+    parent: "Infrastructure Operations"
+
+  - name: "Windows"
+    parent: "Infrastructure Operations"
+
+  - name: "Release Management"
+    parent: "Infrastructure Operations"
+
+  - name: "Problem Management"
+    parent: "Infrastructure Operations"
+
+  - name: "Platform Operations"
+    parent: ""
+
+  - name: "Cloud"
+    parent: "Platform Operations"
+
+  - name: "Container"
+    parent: "Platform Operations"
+
+  - name: "Platform Engineering"
+    parent: "Platform Operations"
+
+  - name: "Observability Engineering"
+    parent: "Platform Operations"
+
+  - name: "Event Management"
+    parent: ""
+
+  - name: "NOC (Network Operations Center)"
+    parent: "Event Management"
+
+  - name: "Change Enablement (Ændringshåndtering)"
+    parent: "Event Management"

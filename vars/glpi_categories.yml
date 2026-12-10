@@ -1,0 +1,43 @@
+---
+
+glpi_categories:
+  - name: "Server & OS"
+    parent: ""
+    
+  - name: "CPU / Memory"
+    parent: "Server & OS"
+  
+  - name: "Disk / Storage"
+    parent: "Server & OS"
+  
+  - name: "Service / Daemon"
+    parent: "Server & OS"
+  
+  - name: "OS / Patching"
+    parent: "Server & OS"
+  
+  - name: "Container & Orchestration"
+    parent: ""
+    
+  - name: "Pod Crashes"
+    parent: "Container & Orchestration"
+  
+  - name: "OOMKill"
+    parent: "Container & Orchestration"
+  
+  - name: "scheduling-errors"
+    parent: "Container & Orchestration"
+  
+  - name : "Image pull errors"
+    parent: "Container & Orchestration"
+
+  - name : "Observability / Monitoring"
+    parent: ""
+  
+  - name : "false-alerts"
+    parent: "Observability / Monitoring"
+
+  - name : "alert-flooding"
+    parent: "Observability / Monitoring"  
+
+  

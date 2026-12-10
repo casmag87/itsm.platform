@@ -1,0 +1,11 @@
+---
+- name: Validate GLPI credentials
+  ansible.builtin.assert:
+    that:
+      - glpi_app_token is defined
+      - glpi_app_token | length > 0
+      - glpi_user_token is defined
+      - glpi_user_token | length > 0
+      - glpi_url is defined
+      - glpi_url | length > 0
+    fail_msg: "GLPI configuration is incomplete."
